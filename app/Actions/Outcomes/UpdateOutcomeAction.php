@@ -6,6 +6,7 @@ use App\Models\Outcome;
 use App\Models\RecurringOutcome;
 use App\Services\CalendarService;
 use App\Services\SharedOutcomeService;
+use App\Services\SplitAllocationService;
 use App\Services\TotalMoneyService;
 
 class UpdateOutcomeAction
@@ -14,19 +15,22 @@ class UpdateOutcomeAction
         private readonly TotalMoneyService $totalMoneyService,
         private readonly CalendarService $calendarService,
         private readonly SharedOutcomeService $sharedOutcomeService,
+        private readonly SplitAllocationService $splitAllocationService,
     ) {}
 
     public function execute(Outcome $outcome, array $data): Outcome
     {
+        $creatorId = auth()->id();
         $oldAmount = $outcome->amount;
         $wasSplit = (bool) $outcome->split_enabled;
         $wasRecurring = RecurringOutcome::where('concept', $outcome->concept)
-            ->where('user_id', auth()->id())
+            ->where('user_id', $creatorId)
             ->exists();
 
         $isRecurring = ! empty($data['is_recurring_outcome']);
         $splitUserIds = $this->resolveSplitUserIds($data);
         $isSplit = $splitUserIds !== [];
+        $linkedAmounts = [];
 
         // Crédito: si no es a crédito, nunca debe guardarse una fecha de pago.
         $isCredit = ! empty($data['is_credit']);
@@ -42,12 +46,23 @@ class UpdateOutcomeAction
         }
 
         if ($isSplit) {
-            // El creador solo guarda su parte proporcional del gasto compartido.
+            // El creador solo guarda su parte del gasto compartido.
+            $amounts = $this->splitAllocationService->resolve(
+                (float) $data['amount'],
+                $data['split_amounts'] ?? null,
+                array_merge([$creatorId], $splitUserIds),
+            );
+
             $data['split_with'] = $splitUserIds;
-            $data['amount'] = $this->sharedOutcomeService->proportionalAmount((float) $data['amount'], $splitUserIds);
+            $data['split_amounts'] = $amounts;
+            $data['amount'] = $amounts[$creatorId];
+
+            $linkedAmounts = $amounts;
+            unset($linkedAmounts[$creatorId]);
         } else {
             $data['split_enabled'] = false;
             $data['split_with'] = null;
+            $data['split_amounts'] = null;
         }
 
         if ($wasRecurring && (! $isRecurring || $data['concept'] !== $outcome->concept)) {
@@ -64,7 +79,7 @@ class UpdateOutcomeAction
 
         // Cada usuario vinculado registra su nueva parte y se le descuenta de su saldo disponible.
         if ($isSplit) {
-            $this->sharedOutcomeService->distribute($outcome, $splitUserIds);
+            $this->sharedOutcomeService->distribute($outcome, $linkedAmounts);
         }
 
         if ($isRecurring) {

@@ -2,10 +2,10 @@
 import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { Edit, Delete, MoreFilled, Refresh, VideoPause, VideoPlay } from '@element-plus/icons-vue';
-import { format } from 'date-fns';
-import { es } from 'date-fns/locale';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import PaginationWithNoMeta from '@/Components/MyComponents/PaginationWithNoMeta.vue';
+import RecurringDetailDialog from '@/Components/MyComponents/Recurring/RecurringDetailDialog.vue';
+import { formatCalendarDate } from '@/utils/date';
 import axios from 'axios';
 
 const props = defineProps({
@@ -20,8 +20,7 @@ const showDetail = ref(false);
 const itemToShow = ref(null);
 
 function formatDate(date) {
-    if (!date) return '';
-    return format(new Date(date), 'dd MMMM yyyy', { locale: es });
+    return formatCalendarDate(date, 'dd MMMM yyyy');
 }
 
 function formatMoney(val) {
@@ -65,6 +64,14 @@ async function toggleStatus(rowId) {
     }
 }
 
+function onDetailToggled({ id, isActive }) {
+    const index = props.recurring_incomes.data.findIndex((item) => item.id === id);
+
+    if (index !== -1) {
+        props.recurring_incomes.data[index].is_active = isActive;
+    }
+}
+
 async function deleteSelections() {
     try {
         await ElMessageBox.confirm(
@@ -99,54 +106,66 @@ function tableRowClassName({ row }) {
 </script>
 
 <template>
-    <div class="income-table-section">
-        <div class="table-toolbar">
-            <PaginationWithNoMeta :pagination="recurring_incomes" class="py-2" />
+    <section class="data-card income-table-section">
+        <header class="data-card__toolbar">
+            <div class="data-card__filters">
+                <span class="meta-item">
+                    <strong>{{ recurring_incomes?.data?.length ?? 0 }}</strong> recurrencia(s) activa(s) o pausada(s)
+                </span>
+            </div>
 
-            <el-tooltip content="Eliminar seleccionados" placement="top">
-                <el-button
-                    :disabled="disableMassiveActions"
-                    :icon="Delete"
-                    circle
-                    size="small"
-                    type="danger"
-                    @click="deleteSelections"
-                />
-            </el-tooltip>
-        </div>
+            <div class="data-card__meta">
+                <PaginationWithNoMeta :pagination="recurring_incomes" />
+                <el-tooltip content="Eliminar seleccionados" placement="top">
+                    <el-button
+                        :disabled="disableMassiveActions"
+                        :icon="Delete"
+                        circle
+                        size="small"
+                        type="danger"
+                        @click="deleteSelections"
+                    />
+                </el-tooltip>
+            </div>
+        </header>
 
         <el-table
             ref="tableRef"
             :data="recurring_incomes.data"
             max-height="600"
+            class="data-table"
             style="width: 100%"
             @selection-change="handleSelectionChange"
             @row-click="handleRowClick"
             :row-class-name="tableRowClassName"
         >
-            <el-table-column type="selection" width="40" />
+            <el-table-column type="selection" width="46" />
             <el-table-column prop="concept" label="Concepto" min-width="180" show-overflow-tooltip />
             <el-table-column label="Monto" width="140" align="right">
                 <template #default="{ row }">
-                    <span class="amount-cell">${{ formatMoney(row.amount) }}</span>
+                    <span class="amount-cell">+${{ formatMoney(row.amount) }}</span>
                 </template>
             </el-table-column>
             <el-table-column prop="periodicity" label="Recurrencia" width="140" />
-            <el-table-column prop="category" label="Categoria" width="140" />
-            <el-table-column prop="payment_method" label="Metodo" width="130">
+            <el-table-column label="Categoría" width="170">
                 <template #default="{ row }">
-                    {{ row.payment_method ?? '-' }}
+                    <span class="category-tag tone-primary">{{ row.category ?? 'Sin categoría' }}</span>
                 </template>
             </el-table-column>
-            <el-table-column label="Creado" width="170">
+            <el-table-column label="Método" width="150">
                 <template #default="{ row }">
-                    <span class="text-sm text-gray-600 dark:text-gray-400 dark:text-gray-400">{{ formatDate(row.created_at) }}</span>
+                    <span class="muted-cell">{{ row.payment_method ?? '—' }}</span>
                 </template>
             </el-table-column>
-            <el-table-column align="right" width="60" fixed="right">
+            <el-table-column label="Creado" width="140">
+                <template #default="{ row }">
+                    <span class="date-cell">{{ formatDate(row.created_at) }}</span>
+                </template>
+            </el-table-column>
+            <el-table-column align="right" width="64" fixed="right">
                 <template #default="{ row }">
                     <el-dropdown trigger="click" @command="handleCommand">
-                        <button class="row-actions-btn" @click.stop>
+                        <button type="button" class="row-actions-btn" @click.stop>
                             <el-icon :size="16"><MoreFilled /></el-icon>
                         </button>
                         <template #dropdown>
@@ -170,35 +189,13 @@ function tableRowClassName({ row }) {
                 </template>
             </el-table-column>
         </el-table>
-    </div>
+    </section>
 
     <!-- Detail dialog -->
-    <el-dialog v-model="showDetail" title="Detalles del ingreso recurrente" width="500px" destroy-on-close>
-        <template v-if="itemToShow">
-            <div class="space-y-2">
-                <div class="detail-row"><span class="detail-label">Concepto</span><span class="detail-value">{{ itemToShow.concept }}</span></div>
-                <div class="detail-row"><span class="detail-label">Fecha de creacion</span><span class="detail-value">{{ formatDate(itemToShow.created_at) }}</span></div>
-                <div class="detail-row"><span class="detail-label">Monto</span><span class="detail-value font-mono font-semibold" style="color: #2F9E5B;">${{ formatMoney(itemToShow.amount) }}</span></div>
-                <div class="detail-row"><span class="detail-label">Recurrencia</span><span class="detail-value">{{ itemToShow.periodicity }}</span></div>
-                <div class="detail-row"><span class="detail-label">Categoria</span><span class="detail-value">{{ itemToShow.category }}</span></div>
-                <div class="detail-row"><span class="detail-label">Metodo de pago</span><span class="detail-value">{{ itemToShow.payment_method }}</span></div>
-                <div class="detail-row"><span class="detail-label">Descripcion</span><span class="detail-value">{{ itemToShow.description ?? '-' }}</span></div>
-                <div class="detail-row">
-                    <span class="detail-label">Estado</span>
-                    <span
-                        class="text-xs px-2 py-0.5 rounded-full font-medium"
-                        :class="itemToShow.is_active
-                            ? 'bg-[#EAF7EF] text-[#247A47]'
-                            : 'bg-[#FCEAEA] text-[#B23636]'"
-                    >
-                        {{ itemToShow.is_active ? 'Activo' : 'Inactivo' }}
-                    </span>
-                </div>
-            </div>
-        </template>
-        <template #footer>
-            <el-button @click="router.get(route('recurring-incomes.edit', itemToShow?.id))" v-if="itemToShow">Editar</el-button>
-            <el-button @click="showDetail = false">Cerrar</el-button>
-        </template>
-    </el-dialog>
+    <RecurringDetailDialog
+        v-model="showDetail"
+        :record="itemToShow"
+        type="income"
+        @toggled="onDetailToggled"
+    />
 </template>

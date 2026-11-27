@@ -14,19 +14,14 @@ use App\Http\Controllers\SettingController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
-use Laravel\Jetstream\Agent;
 
-Route::get('/', function () {
-    $agent = new Agent;
-
-    if ($agent->isDesktop() || $agent->isLaptop()) {
-        return inertia('Welcome');
-    } else {
-        return inertia('WelcomeMobile');
-    }
-});
+Route::get('/', fn () => inertia('Welcome'));
 
 // Route::redirect('/', 'login');
+
+// Legal documents
+Route::inertia('/terminos-y-condiciones', 'TermsOfService')->name('legal.terms');
+Route::inertia('/politica-de-privacidad', 'PrivacyPolicy')->name('legal.privacy');
 
 Route::middleware([
     'auth:sanctum',
@@ -43,9 +38,12 @@ Route::middleware([
 Route::post('/dashboard-fetch-data-for-period', [DashboardController::class, 'fetchDataForPeriod'])->middleware('auth')->name('dashboard.fetch-data-for-period');
 Route::post('/dashboard-fetch-data-comparison', [DashboardController::class, 'fetchDataComparison'])->middleware('auth')->name('dashboard.fetch-data-comparison');
 Route::post('/dashboard-fetch-yearly-averages', [DashboardController::class, 'fetchYearlyAverages'])->middleware('auth')->name('dashboard.fetch-yearly-averages');
+Route::post('/dashboard-fetch-overview', [DashboardController::class, 'fetchOverview'])->middleware('auth')->name('dashboard.fetch-overview');
 
 // Income routes -------------------------------------------------------------------------------------
 // ---------------------------------------------------------------------------------------------------
+// Custom GET routes MUST be before resource to avoid being captured as {income}
+Route::get('incomes/get-linked-users', [IncomeController::class, 'getLinkedUsers'])->middleware('auth')->name('incomes.get-linked-users');
 Route::resource('incomes', IncomeController::class)->middleware('auth');
 Route::post('incomes/massive-delete', [IncomeController::class, 'massiveDelete'])->name('incomes.massive-delete');
 Route::post('incomes/massive-update', [IncomeController::class, 'massiveUpdate'])->name('incomes.massive-update');

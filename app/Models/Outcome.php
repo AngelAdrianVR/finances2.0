@@ -19,6 +19,7 @@ class Outcome extends Model
         'automatically_created',
         'split_enabled',
         'split_with',
+        'split_amounts',
         'is_credit',
         'payment_due_date',
         'reminder_last_sent_date',
@@ -31,6 +32,7 @@ class Outcome extends Model
         'automatically_created' => 'boolean',
         'split_enabled' => 'boolean',
         'split_with' => 'array',
+        'split_amounts' => 'array',
         'is_credit' => 'boolean',
         'payment_due_date' => 'date',
         'reminder_last_sent_date' => 'date',
@@ -74,6 +76,12 @@ class Outcome extends Model
     {
         if (! $this->split_enabled) {
             return round((float) $this->amount, 2);
+        }
+
+        $amounts = $this->split_amounts;
+
+        if (is_array($amounts) && $amounts !== []) {
+            return round(array_sum(array_map('floatval', $amounts)), 2);
         }
 
         $totalPeople = count($this->split_with ?? []) + 1;
