@@ -2,10 +2,13 @@
 
 namespace App\Http\Requests\Outcomes;
 
+use App\Http\Requests\Concerns\ValidatesSplitShares;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreOutcomeRequest extends FormRequest
 {
+    use ValidatesSplitShares;
+
     public function authorize(): bool
     {
         return true;
@@ -25,6 +28,8 @@ class StoreOutcomeRequest extends FormRequest
             'split_enabled' => ['nullable', 'boolean'],
             'split_with' => ['nullable', 'array'],
             'split_with.*' => ['integer', 'exists:users,id'],
+            'split_amounts' => ['nullable', 'array'],
+            'split_amounts.*' => ['numeric', 'min:0', 'max:999999'],
             'is_credit' => ['sometimes', 'boolean'],
             'payment_due_date' => ['nullable', 'date'],
         ];

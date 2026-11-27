@@ -49,7 +49,7 @@ const iconMap = {
     wallet: Wallet,
 };
 
-const SUPPORT_EMAIL = 'soporte@finanzas.app';
+const SUPPORT_EMAIL = 'contacto@dtw.com.mx';
 
 const { isDark, toggleDark } = useDarkMode();
 const page = usePage();

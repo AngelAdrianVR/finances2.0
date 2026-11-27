@@ -18,7 +18,7 @@ const sections = [
     { id: 'cancelacion', label: 'Suspensión y cancelación' },
     { id: 'terceros', label: 'Servicios de terceros' },
     { id: 'cambios', label: 'Cambios a estos términos' },
-    { id: 'ley', label: 'Ley aplicable y contacto' },
+    { id: 'ley', label: 'Contacto' },
     { id: 'preguntas', label: 'Preguntas frecuentes' },
 ];
 
@@ -82,7 +82,7 @@ const highlights = [
             <p>
                 Finanzas es una herramienta de organización financiera personal. Te permite registrar
                 ingresos, gastos y movimientos recurrentes, administrar préstamos otorgados y
-                recibidos, dar seguimiento a inversiones, organizar tarjetas bancarias y visualizar tu
+                recibidos, dar seguimiento a inversiones, visualizar tu
                 panorama en un panel con gráficas y calendario.
             </p>
 
@@ -118,7 +118,7 @@ const highlights = [
                 <li>No compartas tu cuenta: cada persona debe registrarse con su propio correo.</li>
                 <li>
                     Si detectas un acceso no autorizado, cambia tu contraseña y escríbenos de inmediato
-                    a <a href="mailto:soporte@finanzas.app">soporte@finanzas.app</a>.
+                    a <a href="mailto:contacto@dtw.com.mx">3315314045</a>.
                 </li>
             </ul>
             <p>
@@ -297,15 +297,11 @@ const highlights = [
         </section>
 
         <section id="ley" class="legal-section">
-            <h2><span class="legal-h2__num">12</span>Ley aplicable y contacto</h2>
-            <p>
-                Estos términos se rigen por las leyes de los Estados Unidos Mexicanos. Para cualquier
-                controversia, las partes se someten a los tribunales competentes de Jalisco, México,
-                sin perjuicio de los derechos que la ley reconozca al consumidor.
-            </p>
+            <h2><span class="legal-h2__num">12</span>Contacto</h2>
             <p>
                 Si tienes preguntas sobre este documento, escríbenos a
-                <a href="mailto:soporte@finanzas.app">soporte@finanzas.app</a>. Responderemos en un
+                <a href="mailto:contacto@dtw.com.mx">contacto@dtw.com.mx</a> o llama al
+                <a href="tel:3315314045">3315314045</a>. Responderemos en un
                 plazo razonable.
             </p>
         </section>

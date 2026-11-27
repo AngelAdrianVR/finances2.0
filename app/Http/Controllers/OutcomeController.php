@@ -11,6 +11,7 @@ use App\Http\Requests\Outcomes\StoreOutcomeRequest;
 use App\Http\Requests\Outcomes\UpdateOutcomeRequest;
 use App\Models\Outcome;
 use App\Models\RecurringOutcome;
+use App\Services\LinkedUsersService;
 use App\Services\Outcomes\OutcomeSummaryService;
 use App\Services\SearchService;
 use Illuminate\Database\Eloquent\Builder;
@@ -28,6 +29,7 @@ class OutcomeController extends Controller
         private readonly MassUpdateOutcomeAction $massUpdateOutcomeAction,
         private readonly SearchService $searchService,
         private readonly OutcomeSummaryService $outcomeSummaryService,
+        private readonly LinkedUsersService $linkedUsersService,
     ) {}
 
     // ========================
@@ -187,14 +189,9 @@ class OutcomeController extends Controller
 
     public function getLinkedUsers(): JsonResponse
     {
-        $linkedUsers = auth()->user()->linkedUsers()->map(fn ($user) => [
-            'id' => $user->id,
-            'name' => $user->name,
-            'email' => $user->email,
-            'profile_photo_url' => $user->profile_photo_url,
+        return response()->json([
+            'linked_users' => $this->linkedUsersService->listFor(auth()->user()),
         ]);
-
-        return response()->json(['linked_users' => $linkedUsers]);
     }
 
     // ========================

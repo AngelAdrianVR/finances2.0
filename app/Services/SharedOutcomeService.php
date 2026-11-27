@@ -22,15 +22,21 @@ class SharedOutcomeService
 
     /**
      * Create the auto-generated outcome for every linked user and subtract
-     * their proportional share from their available balance.
+     * their share from their available balance.
      *
-     * @param  array<int, int>  $userIds
+     * @param  array<int, float>  $amounts  Share per linked user, keyed by user id.
      */
-    public function distribute(Outcome $outcome, array $userIds): void
+    public function distribute(Outcome $outcome, array $amounts): void
     {
-        foreach (array_unique($userIds) as $userId) {
+        foreach ($amounts as $userId => $amount) {
+            $amount = round((float) $amount, 2);
+
+            if ($amount <= 0) {
+                continue;
+            }
+
             $linkedOutcome = Outcome::create([
-                'amount' => $outcome->amount,
+                'amount' => $amount,
                 'concept' => $outcome->concept,
                 'category' => $outcome->category,
                 'payment_method' => $outcome->payment_method,
@@ -39,6 +45,7 @@ class SharedOutcomeService
                 'automatically_created' => true,
                 'split_enabled' => false,
                 'split_with' => null,
+                'split_amounts' => null,
                 'is_credit' => $outcome->is_credit,
                 'payment_due_date' => $outcome->payment_due_date,
                 'parent_outcome_id' => $outcome->id,
@@ -71,17 +78,5 @@ class SharedOutcomeService
 
             $linkedOutcome->delete();
         }
-    }
-
-    /**
-     * Amount each participant pays for a given total.
-     *
-     * @param  array<int, int>  $userIds
-     */
-    public function proportionalAmount(float $amount, array $userIds): float
-    {
-        $totalPeople = count(array_unique($userIds)) + 1;
-
-        return round($amount / $totalPeople, 2);
     }
 }

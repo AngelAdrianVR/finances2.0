@@ -2,10 +2,13 @@
 
 namespace App\Http\Requests\Incomes;
 
+use App\Http\Requests\Concerns\ValidatesSplitShares;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreIncomeRequest extends FormRequest
 {
+    use ValidatesSplitShares;
+
     public function authorize(): bool
     {
         return true;
@@ -22,6 +25,11 @@ class StoreIncomeRequest extends FormRequest
             'description'         => ['nullable', 'string', 'max:255'],
             'is_recurring_income' => ['nullable', 'boolean'],
             'periodicity'         => ['required_if:is_recurring_income,true', 'nullable', 'string'],
+            'split_enabled'       => ['nullable', 'boolean'],
+            'split_with'          => ['nullable', 'array'],
+            'split_with.*'        => ['integer', 'exists:users,id'],
+            'split_amounts'       => ['nullable', 'array'],
+            'split_amounts.*'     => ['numeric', 'min:0', 'max:999999'],
         ];
     }
 

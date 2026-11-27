@@ -42,6 +42,8 @@ Route::post('/dashboard-fetch-overview', [DashboardController::class, 'fetchOver
 
 // Income routes -------------------------------------------------------------------------------------
 // ---------------------------------------------------------------------------------------------------
+// Custom GET routes MUST be before resource to avoid being captured as {income}
+Route::get('incomes/get-linked-users', [IncomeController::class, 'getLinkedUsers'])->middleware('auth')->name('incomes.get-linked-users');
 Route::resource('incomes', IncomeController::class)->middleware('auth');
 Route::post('incomes/massive-delete', [IncomeController::class, 'massiveDelete'])->name('incomes.massive-delete');
 Route::post('incomes/massive-update', [IncomeController::class, 'massiveUpdate'])->name('incomes.massive-update');

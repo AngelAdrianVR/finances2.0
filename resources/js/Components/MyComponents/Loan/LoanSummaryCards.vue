@@ -12,6 +12,8 @@ import {
 
 const props = defineProps({
     loan: { type: Object, required: true },
+    // Card keys to render, in order. Every card is shown when omitted.
+    visibleCards: { type: Array, default: null },
 });
 
 const totalCapital = computed(() => loanTotalCapital(props.loan));
@@ -20,13 +22,15 @@ const totalPaid = computed(() => loanTotalPaid(props.loan));
 const remaining = computed(() => loanRemaining(props.loan));
 const progress = computed(() => loanPaidProgress(props.loan));
 const isSettled = computed(() => remaining.value <= 0);
+const paymentCount = computed(() => props.loan.payments?.length ?? 0);
 
-const cards = computed(() => [
+const allCards = computed(() => [
     {
         key: 'amount',
         label: 'Monto del préstamo',
         value: formatCurrency(props.loan.amount),
         hint: props.loan.type === 'Otorgado' ? 'Capital prestado' : 'Capital recibido',
+        hintShort: props.loan.type === 'Otorgado' ? 'Capital prestado' : 'Capital recibido',
         icon: Wallet,
         tone: 'primary',
     },
@@ -35,6 +39,7 @@ const cards = computed(() => [
         label: 'Total abonado',
         value: formatCurrency(totalPaid.value),
         hint: `Capital ${formatCurrency(totalCapital.value)}`,
+        hintShort: `Capital ${formatCurrency(totalCapital.value)}`,
         icon: Coin,
         tone: 'info',
     },
@@ -42,7 +47,8 @@ const cards = computed(() => [
         key: 'interest',
         label: 'Interés pagado',
         value: formatCurrency(totalInterest.value),
-        hint: `${(props.loan.payments?.length ?? 0)} abono(s) registrado(s)`,
+        hint: `${paymentCount.value} ${paymentCount.value === 1 ? 'abono registrado' : 'abonos registrados'}`,
+        hintShort: `${paymentCount.value} ${paymentCount.value === 1 ? 'abono' : 'abonos'}`,
         icon: TrendCharts,
         tone: 'accent',
     },
@@ -51,10 +57,17 @@ const cards = computed(() => [
         label: 'Saldo pendiente',
         value: formatCurrency(remaining.value),
         hint: isSettled.value ? 'Préstamo liquidado' : `${progress.value}% del capital liquidado`,
+        hintShort: isSettled.value ? 'Liquidado' : `${progress.value}% liquidado`,
         icon: Clock,
         tone: isSettled.value ? 'success' : 'warning',
     },
 ]);
+
+const cards = computed(() => {
+    if (!props.visibleCards?.length) return allCards.value;
+
+    return allCards.value.filter((card) => props.visibleCards.includes(card.key));
+});
 </script>
 
 <template>
@@ -73,7 +86,10 @@ const cards = computed(() => [
                 </div>
                 <p class="stat-card__label">{{ card.label }}</p>
                 <p class="stat-card__value">{{ card.value }}</p>
-                <p class="stat-card__hint">{{ card.hint }}</p>
+                <p class="stat-card__hint">
+                    <span class="stat-card__hint-full">{{ card.hint }}</span>
+                    <span class="stat-card__hint-short">{{ card.hintShort }}</span>
+                </p>
             </article>
         </div>
 

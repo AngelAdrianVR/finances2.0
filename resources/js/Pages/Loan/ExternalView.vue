@@ -54,7 +54,7 @@ const loanDateLabel = computed(() => {
             </p>
         </header>
 
-        <LoanSummaryCards :loan="loan" />
+        <LoanSummaryCards :loan="loan" :visible-cards="['amount', 'remaining']" />
 
         <LoanInfoPanel :loan="loan" />
 
