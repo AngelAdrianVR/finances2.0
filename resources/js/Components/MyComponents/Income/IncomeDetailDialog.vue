@@ -42,6 +42,19 @@ const formattedDate = computed(() => {
     return text ? text.charAt(0).toUpperCase() + text.slice(1) : '';
 });
 
+const isShared = computed(() => Boolean(props.income?.split_enabled));
+
+const sharedTotal = computed(() => Number(props.income?.split_total_amount ?? props.income?.amount ?? 0));
+
+const sharedCount = computed(() => (props.income?.split_with?.length ?? 0) + 1);
+
+// Keeps the two-column grid filled when there is an odd number of short items.
+const needsFiller = computed(() => {
+    const shortItems = 2 + (isShared.value ? 1 : 0);
+
+    return shortItems % 2 === 1;
+});
+
 function close() {
     visible.value = false;
 }
@@ -79,6 +92,9 @@ function edit() {
                     <span v-if="income.automatically_created" class="record-dialog__badge record-dialog__badge--muted">
                         Recurrente
                     </span>
+                    <span v-if="isShared" class="record-dialog__badge record-dialog__badge--muted">
+                        Compartido
+                    </span>
                 </div>
 
                 <p class="record-dialog__amount">+{{ formattedAmount }}</p>
@@ -106,6 +122,18 @@ function edit() {
                         <span v-else class="record-dialog__empty">Sin especificar</span>
                     </dd>
                 </div>
+
+                <div v-if="isShared" class="record-dialog__item">
+                    <dt>Ingreso compartido</dt>
+                    <dd>
+                        <span class="record-dialog__inline">
+                            <strong>{{ currency.format(sharedTotal) }}</strong>
+                            <span class="record-dialog__muted">entre {{ sharedCount }} personas</span>
+                        </span>
+                    </dd>
+                </div>
+
+                <div v-if="needsFiller" class="record-dialog__item record-dialog__item--filler" aria-hidden="true" />
 
                 <div class="record-dialog__item record-dialog__item--full">
                     <dt>Descripción</dt>

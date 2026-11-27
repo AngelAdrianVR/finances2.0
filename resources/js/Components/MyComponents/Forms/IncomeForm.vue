@@ -1,16 +1,18 @@
 <script setup>
-import { computed } from 'vue';
-import { useForm } from '@inertiajs/vue3';
+import { computed, onMounted, ref, watch } from 'vue';
+import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { ElMessage } from 'element-plus';
-import { ArrowLeft, InfoFilled } from '@element-plus/icons-vue';
+import { ArrowLeft, InfoFilled, User } from '@element-plus/icons-vue';
 import { format } from 'date-fns';
 import PaymentIcon from '@/Components/MyComponents/Forms/PaymentIcon.vue';
+import SplitParticipants from '@/Components/MyComponents/Forms/SplitParticipants.vue';
 import { toDateInput } from '@/utils/date';
 import {
     INCOME_CATEGORIES,
     INCOME_PAYMENT_METHODS,
     INCOME_PERIODICITIES,
 } from '@/config/finance';
+import axios from 'axios';
 
 const props = defineProps({
     mode: { type: String, default: 'create' },
@@ -19,8 +21,12 @@ const props = defineProps({
 
 const isEdit = computed(() => props.mode === 'edit');
 
+// Un ingreso compartido guarda solo la parte del creador, así que el formulario
+// se inicializa con el monto total para no volver a dividir la parte ya dividida.
+const initialAmount = props.income?.split_total_amount ?? props.income?.amount ?? null;
+
 const form = useForm({
-    amount: props.income?.amount ?? null,
+    amount: initialAmount,
     concept: props.income?.concept ?? null,
     category: props.income?.category ?? null,
     payment_method: props.income?.payment_method ?? null,
@@ -28,6 +34,37 @@ const form = useForm({
     description: props.income?.description ?? null,
     is_recurring_income: false,
     periodicity: null,
+    split_enabled: props.income?.split_enabled ?? false,
+    split_with: props.income?.split_with ?? [],
+    split_amounts: props.income?.split_amounts ?? {},
+});
+
+const page = usePage();
+const linkedUsers = ref([]);
+const autoAdjustSplit = ref(true);
+
+const currentUser = computed(() => page.props.auth?.user ?? null);
+
+const splitParticipants = computed(() => {
+    const participants = [];
+
+    if (currentUser.value) {
+        participants.push({
+            id: currentUser.value.id,
+            name: currentUser.value.name,
+            email: currentUser.value.email,
+            profile_photo_url: currentUser.value.profile_photo_url,
+            isCreator: true,
+        });
+    }
+
+    for (const user of linkedUsers.value) {
+        if (form.split_with?.includes(user.id)) {
+            participants.push({ ...user, isCreator: false });
+        }
+    }
+
+    return participants;
 });
 
 const shortcuts = [
@@ -64,15 +101,68 @@ const parsedAmount = computed(() => {
     return Number.isFinite(value) ? value : 0;
 });
 
-const amountHint = computed(() =>
-    parsedAmount.value > 0
-        ? `Se sumarán ${currency.format(parsedAmount.value)} a tu saldo disponible.`
-        : 'Ingresa el monto total de este ingreso.'
-);
+const hasSplitParticipants = computed(() => Boolean(form.split_with?.length));
+
+const ownShare = computed(() => {
+    if (!form.split_enabled || !hasSplitParticipants.value) return null;
+
+    const share = form.split_amounts?.[currentUser.value?.id];
+
+    return share === undefined ? null : Number(share);
+});
+
+const amountHint = computed(() => {
+    if (parsedAmount.value <= 0) return 'Ingresa el monto total de este ingreso.';
+
+    if (ownShare.value !== null) {
+        return `Se sumarán ${currency.format(ownShare.value)} a tu saldo disponible (tu parte).`;
+    }
+
+    return `Se sumarán ${currency.format(parsedAmount.value)} a tu saldo disponible.`;
+});
 
 const selectedMethod = computed(
     () => INCOME_PAYMENT_METHODS.find((method) => method.value === form.payment_method) ?? null
 );
+
+// A split needs at least one linked person and parts that add up to the total.
+const splitIsValid = computed(() => {
+    if (!form.split_enabled) return true;
+    if (!hasSplitParticipants.value) return false;
+
+    const assigned = Object.values(form.split_amounts ?? {}).reduce(
+        (sum, value) => sum + Math.round((Number(value) || 0) * 100),
+        0
+    );
+
+    return Math.round(parsedAmount.value * 100) === assigned;
+});
+
+watch(
+    () => form.split_enabled,
+    (value) => {
+        if (!value) {
+            form.split_with = [];
+            form.split_amounts = {};
+        }
+    }
+);
+
+watch(
+    () => form.split_with?.length,
+    (count) => {
+        if (!count) form.split_amounts = {};
+    }
+);
+
+async function fetchLinkedUsers() {
+    try {
+        const { data } = await axios.get(route('incomes.get-linked-users'));
+        linkedUsers.value = data.linked_users ?? [];
+    } catch (error) {
+        console.error(error);
+    }
+}
 
 function formatThousands(value) {
     return `${value ?? ''}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
@@ -84,6 +174,16 @@ function parseAmount(value) {
 
 function submit() {
     if (form.processing) return;
+
+    if (!splitIsValid.value) {
+        ElMessage.error(
+            hasSplitParticipants.value
+                ? 'La suma de las partes debe ser igual al monto total.'
+                : 'Selecciona al menos una persona para dividir el monto.'
+        );
+
+        return;
+    }
 
     const options = {
         preserveScroll: true,
@@ -105,6 +205,8 @@ function submit() {
 function cancel() {
     window.history.back();
 }
+
+onMounted(fetchLinkedUsers);
 </script>
 
 <template>
@@ -234,6 +336,78 @@ function cancel() {
                         </el-select>
                     </el-form-item>
 
+                    <!-- Split -->
+                    <div
+                        v-if="linkedUsers.length"
+                        class="switch-block"
+                        :class="{ 'is-on': form.split_enabled }"
+                    >
+                        <div class="switch-block__main">
+                            <span class="switch-block__icon">
+                                <el-icon :size="16"><User /></el-icon>
+                            </span>
+
+                            <div class="switch-block__text">
+                                <p>Dividir ingreso</p>
+                                <span>Reparte el monto entre varias personas.</span>
+                            </div>
+
+                            <el-tooltip
+                                content="El monto se dividirá entre ti y las personas que elijas."
+                                placement="top"
+                            >
+                                <el-icon class="switch-block__info" :size="15"><InfoFilled /></el-icon>
+                            </el-tooltip>
+
+                            <el-switch v-model="form.split_enabled" />
+                        </div>
+
+                        <el-collapse-transition>
+                            <div v-show="form.split_enabled" class="switch-block__extra">
+                                <el-form-item label="Dividir con" :error="form.errors['split_with.0'] ?? form.errors.split_with">
+                                    <el-select
+                                        v-model="form.split_with"
+                                        filterable
+                                        multiple
+                                        placeholder="Selecciona personas vinculadas"
+                                        class="!w-full"
+                                    >
+                                        <el-option
+                                            v-for="user in linkedUsers"
+                                            :key="user.id"
+                                            :label="user.name"
+                                            :value="user.id"
+                                        >
+                                            <span class="option-inline option-inline--user">
+                                                <img :src="user.profile_photo_url" :alt="user.name" class="option-avatar" />
+                                                <span>{{ user.name }}</span>
+                                                <span class="option-muted">{{ user.email }}</span>
+                                            </span>
+                                        </el-option>
+                                    </el-select>
+                                </el-form-item>
+
+                                <SplitParticipants
+                                    v-if="hasSplitParticipants"
+                                    v-model:amounts="form.split_amounts"
+                                    v-model:auto-adjust="autoAdjustSplit"
+                                    :total="parsedAmount"
+                                    :participants="splitParticipants"
+                                    :error="form.errors.split_amounts"
+                                />
+
+                                <p v-else class="split-empty">
+                                    Selecciona al menos una persona para dividir el monto.
+                                </p>
+                            </div>
+                        </el-collapse-transition>
+                    </div>
+
+                    <p v-if="!linkedUsers.length" class="form-hint form-hint--inline">
+                        <Link :href="route('settings.index')" class="switch-block__link">Vincula personas</Link>
+                        en Configuraciones para poder dividir ingresos.
+                    </p>
+
                     <!-- Recurring -->
                     <div class="switch-block" :class="{ 'is-on': form.is_recurring_income }">
                         <div class="switch-block__main">
@@ -296,7 +470,12 @@ function cancel() {
             <footer class="form-panel__footer">
                 <div class="form-actions">
                     <el-button @click="cancel">Cancelar</el-button>
-                    <el-button type="primary" :loading="form.processing" @click="submit">
+                    <el-button
+                        type="primary"
+                        :loading="form.processing"
+                        :disabled="!splitIsValid"
+                        @click="submit"
+                    >
                         {{ isEdit ? 'Guardar cambios' : 'Registrar ingreso' }}
                     </el-button>
                 </div>

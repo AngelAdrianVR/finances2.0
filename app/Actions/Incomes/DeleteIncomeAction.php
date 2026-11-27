@@ -5,6 +5,7 @@ namespace App\Actions\Incomes;
 use App\Models\Income;
 use App\Models\RecurringIncome;
 use App\Services\CalendarService;
+use App\Services\SharedIncomeService;
 use App\Services\TotalMoneyService;
 
 class DeleteIncomeAction
@@ -12,6 +13,7 @@ class DeleteIncomeAction
     public function __construct(
         private readonly TotalMoneyService $totalMoneyService,
         private readonly CalendarService $calendarService,
+        private readonly SharedIncomeService $sharedIncomeService,
     ) {}
 
     /**
@@ -21,6 +23,11 @@ class DeleteIncomeAction
     {
         $amount = $income->amount;
         $concept = $income->concept;
+
+        // Ingreso compartido: revierte su parte a cada usuario vinculado y elimina sus registros.
+        if ($income->split_enabled) {
+            $this->sharedIncomeService->refund($income);
+        }
 
         $income->delete();
 
@@ -51,6 +58,11 @@ class DeleteIncomeAction
         foreach ($incomes as $income) {
             $totalDeducted += $income->amount;
             $concepts[] = $income->concept;
+
+            // Ingreso compartido: revierte su parte a cada usuario vinculado y elimina sus registros.
+            if ($income->split_enabled) {
+                $this->sharedIncomeService->refund($income);
+            }
         }
 
         // Delete all in one query

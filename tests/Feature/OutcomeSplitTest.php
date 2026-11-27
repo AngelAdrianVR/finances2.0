@@ -196,6 +196,89 @@ class OutcomeSplitTest extends TestCase
         $this->assertMoney(self::INITIAL_MONEY - 50.0, (float) $creator->fresh()->total_money, 'Un gasto menor debe devolver saldo.');
     }
 
+    public function test_creating_a_shared_outcome_with_custom_amounts_uses_each_share(): void
+    {
+        [$creator, $first] = $this->makeParticipants();
+        $this->actingAs($creator);
+
+        $outcome = app(CreateOutcomeAction::class)->execute($this->outcomeData([
+            'amount' => 500,
+            'split_enabled' => true,
+            'split_with' => [$first->id],
+            'split_amounts' => [$creator->id => 300, $first->id => 200],
+        ]));
+
+        $this->assertMoney(300.0, (float) $outcome->amount, 'El creador guarda su parte personalizada.');
+        $this->assertMoney(500.0, $outcome->split_total_amount, 'El total debe ser la suma de las partes.');
+        $this->assertMoney(self::INITIAL_MONEY - 300.0, (float) $creator->fresh()->total_money);
+        $this->assertMoney(self::INITIAL_MONEY - 200.0, (float) $first->fresh()->total_money);
+
+        $this->assertMoney(
+            200.0,
+            (float) Outcome::where('parent_outcome_id', $outcome->id)->sole()->amount,
+            'El vinculado registra su parte personalizada.'
+        );
+    }
+
+    public function test_editing_a_shared_outcome_with_custom_amounts_applies_the_new_shares(): void
+    {
+        [$creator, $first] = $this->makeParticipants();
+        $this->actingAs($creator);
+
+        $outcome = app(CreateOutcomeAction::class)->execute($this->outcomeData([
+            'amount' => 500,
+            'split_enabled' => true,
+            'split_with' => [$first->id],
+            'split_amounts' => [$creator->id => 300, $first->id => 200],
+        ]));
+
+        $updated = app(UpdateOutcomeAction::class)->execute($outcome, $this->outcomeData([
+            'amount' => 400,
+            'split_enabled' => true,
+            'split_with' => [$first->id],
+            'split_amounts' => [$creator->id => 100, $first->id => 300],
+        ]));
+
+        $this->assertMoney(100.0, (float) $updated->amount);
+        $this->assertMoney(self::INITIAL_MONEY - 100.0, (float) $creator->fresh()->total_money);
+        $this->assertMoney(self::INITIAL_MONEY - 300.0, (float) $first->fresh()->total_money);
+        $this->assertSame(2, Outcome::count(), 'El reparto anterior debe reemplazarse, no duplicarse.');
+    }
+
+    public function test_request_rejects_a_split_without_linked_people(): void
+    {
+        [$creator] = $this->makeParticipants();
+        $this->actingAs($creator);
+
+        $this->post(route('outcomes.store'), [
+            'amount' => 500,
+            'concept' => 'Cena compartida',
+            'created_at' => now()->toDateString(),
+            'split_enabled' => true,
+            'split_with' => [],
+            'split_amounts' => [],
+        ])->assertSessionHasErrors('split_with');
+
+        $this->assertSame(0, Outcome::count(), 'Sin otra persona el gasto no debe guardarse como compartido.');
+    }
+
+    public function test_request_rejects_shares_that_do_not_add_up_to_the_total(): void
+    {
+        [$creator, $first] = $this->makeParticipants();
+        $this->actingAs($creator);
+
+        $this->post(route('outcomes.store'), [
+            'amount' => 500,
+            'concept' => 'Cena compartida',
+            'created_at' => now()->toDateString(),
+            'split_enabled' => true,
+            'split_with' => [$first->id],
+            'split_amounts' => [$creator->id => 100, $first->id => 100],
+        ])->assertSessionHasErrors('split_amounts');
+
+        $this->assertSame(0, Outcome::count());
+    }
+
     public function test_split_total_amount_accessor_rebuilds_the_full_amount(): void
     {
         [$creator, $first, $second] = $this->makeParticipants();

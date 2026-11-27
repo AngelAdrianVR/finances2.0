@@ -48,8 +48,9 @@ onBeforeUnmount(() => {
             </nav>
 
             <div class="lp-header__actions">
-                <Link :href="route('login')" class="lp-btn lp-btn--ghost lp-btn--sm">Iniciar sesión</Link>
-                <Link :href="route('register')" class="lp-btn lp-btn--bright lp-btn--sm">Crear cuenta</Link>
+                <!-- Crear cuenta is the secondary action: an account is created once, signing in is the usual path. -->
+                <Link :href="route('register')" class="lp-btn lp-btn--ghost lp-btn--sm">Crear cuenta</Link>
+                <Link :href="route('login')" class="lp-btn lp-btn--bright lp-btn--sm">Iniciar sesión</Link>
             </div>
         </div>
     </header>

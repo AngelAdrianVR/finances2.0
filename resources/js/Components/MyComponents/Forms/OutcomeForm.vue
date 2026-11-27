@@ -1,10 +1,11 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue';
-import { Link, useForm } from '@inertiajs/vue3';
+import { Link, useForm, usePage } from '@inertiajs/vue3';
 import { ElMessage } from 'element-plus';
 import { ArrowLeft, InfoFilled, User } from '@element-plus/icons-vue';
 import { format } from 'date-fns';
 import PaymentIcon from '@/Components/MyComponents/Forms/PaymentIcon.vue';
+import SplitParticipants from '@/Components/MyComponents/Forms/SplitParticipants.vue';
 import { toDateInput } from '@/utils/date';
 import {
     OUTCOME_CATEGORIES,
@@ -35,13 +36,40 @@ const form = useForm({
     periodicity: null,
     split_enabled: props.outcome?.split_enabled ?? false,
     split_with: props.outcome?.split_with ?? [],
+    split_amounts: props.outcome?.split_amounts ?? {},
     is_credit: props.outcome?.is_credit ?? false,
     payment_due_date: props.outcome?.payment_due_date
         ? toDateInput(props.outcome.payment_due_date)
         : null,
 });
 
+const page = usePage();
 const linkedUsers = ref([]);
+const autoAdjustSplit = ref(true);
+
+const currentUser = computed(() => page.props.auth?.user ?? null);
+
+const splitParticipants = computed(() => {
+    const participants = [];
+
+    if (currentUser.value) {
+        participants.push({
+            id: currentUser.value.id,
+            name: currentUser.value.name,
+            email: currentUser.value.email,
+            profile_photo_url: currentUser.value.profile_photo_url,
+            isCreator: true,
+        });
+    }
+
+    for (const user of linkedUsers.value) {
+        if (form.split_with?.includes(user.id)) {
+            participants.push({ ...user, isCreator: false });
+        }
+    }
+
+    return participants;
+});
 
 const shortcuts = [
     { text: 'Hoy', value: new Date() },
@@ -77,22 +105,41 @@ const parsedAmount = computed(() => {
     return Number.isFinite(value) ? value : 0;
 });
 
-const amountHint = computed(() =>
-    parsedAmount.value > 0
-        ? `Se descontarán ${currency.format(parsedAmount.value)} de tu saldo disponible.`
-        : 'Ingresa el monto total de este gasto.'
-);
+const hasSplitParticipants = computed(() => Boolean(form.split_with?.length));
+
+const ownShare = computed(() => {
+    if (!form.split_enabled || !hasSplitParticipants.value) return null;
+
+    const share = form.split_amounts?.[currentUser.value?.id];
+
+    return share === undefined ? null : Number(share);
+});
+
+const amountHint = computed(() => {
+    if (parsedAmount.value <= 0) return 'Ingresa el monto total de este gasto.';
+
+    if (ownShare.value !== null) {
+        return `Se descontarán ${currency.format(ownShare.value)} de tu saldo disponible (tu parte).`;
+    }
+
+    return `Se descontarán ${currency.format(parsedAmount.value)} de tu saldo disponible.`;
+});
 
 const selectedMethod = computed(
     () => OUTCOME_PAYMENT_METHODS.find((method) => method.value === form.payment_method) ?? null
 );
 
-const participants = computed(() => form.split_with?.length + 1);
+// A split needs at least one linked person and parts that add up to the total.
+const splitIsValid = computed(() => {
+    if (!form.split_enabled) return true;
+    if (!hasSplitParticipants.value) return false;
 
-const splitAmount = computed(() => {
-    if (!form.split_enabled || !form.split_with?.length || !parsedAmount.value) return null;
+    const assigned = Object.values(form.split_amounts ?? {}).reduce(
+        (sum, value) => sum + Math.round((Number(value) || 0) * 100),
+        0
+    );
 
-    return parsedAmount.value / participants.value;
+    return Math.round(parsedAmount.value * 100) === assigned;
 });
 
 const paymentDueDateLabel = computed(() =>
@@ -116,7 +163,17 @@ watch(
 watch(
     () => form.split_enabled,
     (value) => {
-        if (!value) form.split_with = [];
+        if (!value) {
+            form.split_with = [];
+            form.split_amounts = {};
+        }
+    }
+);
+
+watch(
+    () => form.split_with?.length,
+    (count) => {
+        if (!count) form.split_amounts = {};
     }
 );
 
@@ -139,6 +196,16 @@ function parseAmount(value) {
 
 function submit() {
     if (form.processing) return;
+
+    if (!splitIsValid.value) {
+        ElMessage.error(
+            hasSplitParticipants.value
+                ? 'La suma de las partes debe ser igual al monto total.'
+                : 'Selecciona al menos una persona para dividir el monto.'
+        );
+
+        return;
+    }
 
     const options = {
         preserveScroll: true,
@@ -346,7 +413,7 @@ onMounted(fetchLinkedUsers);
 
                             <div class="switch-block__text">
                                 <p>Dividir gasto</p>
-                                <span>Reparte el monto en partes iguales.</span>
+                                <span>Reparte el monto entre varias personas.</span>
                             </div>
 
                             <el-tooltip
@@ -384,9 +451,17 @@ onMounted(fetchLinkedUsers);
                                     </el-select>
                                 </el-form-item>
 
-                                <p v-if="splitAmount" class="switch-block__note">
-                                    {{ participants }} personas ·
-                                    <strong>{{ currency.format(splitAmount) }}</strong> por persona
+                                <SplitParticipants
+                                    v-if="hasSplitParticipants"
+                                    v-model:amounts="form.split_amounts"
+                                    v-model:auto-adjust="autoAdjustSplit"
+                                    :total="parsedAmount"
+                                    :participants="splitParticipants"
+                                    :error="form.errors.split_amounts"
+                                />
+
+                                <p v-else class="split-empty">
+                                    Selecciona al menos una persona para dividir el monto.
                                 </p>
                             </div>
                         </el-collapse-transition>
@@ -459,7 +534,12 @@ onMounted(fetchLinkedUsers);
             <footer class="form-panel__footer">
                 <div class="form-actions">
                     <el-button @click="cancel">Cancelar</el-button>
-                    <el-button type="primary" :loading="form.processing" @click="submit">
+                    <el-button
+                        type="primary"
+                        :loading="form.processing"
+                        :disabled="!splitIsValid"
+                        @click="submit"
+                    >
                         {{ isEdit ? 'Guardar cambios' : 'Registrar gasto' }}
                     </el-button>
                 </div>

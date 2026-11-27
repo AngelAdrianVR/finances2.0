@@ -204,6 +204,67 @@
     gap: 14px;
 }
 
+.loan-stat-grid .stat-card__hint-short {
+    display: none;
+}
+
+/* income.css hides every .stat-grid on mobile. The loan figures are the main
+   reference of the page, so they stay visible there as a compact 2x2 grid:
+   no icons, smaller type and a shortened hint. */
+@media (max-width: 767px) {
+    .loan-stat-grid .stat-card__hint-full {
+        display: none;
+    }
+
+    .loan-stat-grid .stat-card__hint-short {
+        display: inline;
+    }
+
+    .stat-grid.loan-stat-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .loan-stat-grid .stat-card {
+        padding: 9px 11px;
+        box-shadow: none;
+    }
+
+    .loan-stat-grid .stat-card:hover {
+        transform: none;
+        box-shadow: none;
+    }
+
+    .loan-stat-grid .stat-card__head {
+        display: none;
+    }
+
+    .loan-stat-grid .stat-card__label {
+        font-size: 10.5px;
+        line-height: 14px;
+    }
+
+    .loan-stat-grid .stat-card__value {
+        margin-top: 1px;
+        font-size: 14px;
+        line-height: 18px;
+    }
+
+    .loan-stat-grid .stat-card__hint {
+        margin-top: 1px;
+        font-size: 9.5px;
+        line-height: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .loan-summary {
+        gap: 10px;
+    }
+}
+
 .loan-progress {
     background: var(--color-white, #FFFFFF);
     border: 1px solid var(--color-gray-200, #DCE3E3);
@@ -699,6 +760,14 @@
 
 .dark .external-shell {
     background: #151A1A;
+}
+
+/* The shared link only shows the loan amount and the pending balance, so those
+   two cards must not stretch across the full width on wide screens. */
+@media (min-width: 768px) {
+    .external-shell .loan-stat-grid {
+        max-width: 620px;
+    }
 }
 
 .external-header {

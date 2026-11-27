@@ -369,6 +369,36 @@ body:has(.lp) {
     letter-spacing: -0.035em;
 }
 
+.lp-hero__title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45em;
+}
+
+.lp-hero__free-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    padding: 0.5em 0.95em;
+    border: 1px solid rgba(168, 239, 230, 0.45);
+    border-radius: 999px;
+    background: rgba(168, 239, 230, 0.14);
+    color: #a8efe6;
+    font-size: clamp(11px, 0.29em, 16px);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    text-transform: uppercase;
+    transform: translateY(-0.2em);
+    white-space: nowrap;
+}
+
+.lp-hero__free-tag svg {
+    width: 1.15em;
+    height: 1.15em;
+}
+
 .lp-rotator {
     position: relative;
     display: block;
@@ -379,6 +409,7 @@ body:has(.lp) {
     position: absolute;
     top: 0;
     left: 0;
+    padding-bottom: 0.18em;
     opacity: 0;
     transform: translateY(-0.8em);
     background: linear-gradient(100deg, #a8efe6 0%, #6fc9c2 46%, #e8946b 100%);
@@ -2226,8 +2257,15 @@ body:has(.lp) {
         display: none;
     }
 
-    .lp-header__actions .lp-btn--ghost {
-        display: none;
+    /* Both actions stay in the header: tighter pills so they fit next to the logo. */
+    .lp-header__actions {
+        gap: 6px;
+    }
+
+    .lp-header__actions .lp-btn--sm {
+        height: 34px;
+        padding: 0 12px;
+        font-size: 12px;
     }
 
     .lp-viz {
@@ -2242,6 +2280,14 @@ body:has(.lp) {
 
     .lp-footer__inner {
         padding-top: 36px;
+    }
+}
+
+/* On the narrowest phones both pills do not fit next to the logo, so only the
+   primary action stays ("Crear cuenta" is still reachable from the hero). */
+@media (max-width: 345px) {
+    .lp-header__actions .lp-btn--ghost {
+        display: none;
     }
 }
 

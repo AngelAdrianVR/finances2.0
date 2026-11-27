@@ -7,13 +7,10 @@ const sections = [
     { id: 'responsable', label: 'Responsable del tratamiento' },
     { id: 'datos', label: 'Datos que recopilamos' },
     { id: 'finalidades', label: 'Para qué usamos tus datos' },
-    { id: 'base-legal', label: 'Base legal' },
     { id: 'cookies', label: 'Cookies y almacenamiento local' },
     { id: 'compartir', label: 'Con quién compartimos información' },
     { id: 'conservacion', label: 'Cuánto tiempo conservamos tus datos' },
     { id: 'seguridad', label: 'Cómo protegemos tu información' },
-    { id: 'derechos', label: 'Tus derechos' },
-    { id: 'menores', label: 'Menores de edad' },
     { id: 'cambios', label: 'Cambios a esta política' },
     { id: 'contacto', label: 'Contacto' },
 ];
@@ -68,10 +65,6 @@ const highlights = [
                 funcionalidad asociada. No aplica a sitios de terceros a los que puedas llegar
                 mediante enlaces desde la plataforma.
             </p>
-            <p>
-                Para cualquier asunto relacionado con tus datos personales puedes escribirnos a
-                <a href="mailto:privacidad@finanzas.app">privacidad@finanzas.app</a>.
-            </p>
         </section>
 
         <section id="datos" class="legal-section">
@@ -94,11 +87,6 @@ const highlights = [
                         <tr>
                             <td>Identificación y contacto</td>
                             <td>Nombre, correo electrónico y, si lo subes, foto de perfil.</td>
-                            <td>Sí</td>
-                        </tr>
-                        <tr>
-                            <td>Credenciales de acceso</td>
-                            <td>Contraseña cifrada y, si la activas, verificación en dos pasos.</td>
                             <td>Sí</td>
                         </tr>
                         <tr>
@@ -161,20 +149,6 @@ const highlights = [
                     vendemos, alquilamos o cedemos a terceros con fines comerciales.
                 </div>
             </div>
-        </section>
-
-        <section id="base-legal" class="legal-section">
-            <h2><span class="legal-h2__num">04</span>Base legal</h2>
-            <p>
-                Tratamos tus datos porque son necesarios para ejecutar la relación que tienes con
-                nosotros al usar la plataforma, porque contamos con tu consentimiento para finalidades
-                específicas —como las notificaciones por correo— y porque existen intereses legítimos
-                en mantener la seguridad del servicio.
-            </p>
-            <p>
-                Puedes retirar tu consentimiento en cualquier momento desactivando las notificaciones
-                desde tu perfil o solicitando la eliminación de tu cuenta.
-            </p>
         </section>
 
         <section id="cookies" class="legal-section">
@@ -276,50 +250,6 @@ const highlights = [
             </div>
         </section>
 
-        <section id="derechos" class="legal-section">
-            <h2><span class="legal-h2__num">09</span>Tus derechos</h2>
-            <p>
-                En cualquier momento puedes ejercer los siguientes derechos sobre tus datos personales:
-            </p>
-            <ol>
-                <li>
-                    <strong>Acceso:</strong> conocer qué información tenemos sobre ti y solicitar una
-                    copia.
-                </li>
-                <li>
-                    <strong>Rectificación:</strong> corregir datos inexactos o incompletos desde tu
-                    perfil.
-                </li>
-                <li>
-                    <strong>Cancelación:</strong> solicitar la eliminación de tu información cuando ya
-                    no sea necesaria para el servicio.
-                </li>
-                <li>
-                    <strong>Oposición:</strong> oponerte al tratamiento de tus datos para finalidades
-                    específicas, como las notificaciones por correo.
-                </li>
-                <li>
-                    <strong>Portabilidad:</strong> solicitar una copia de la información que hayas
-                    registrado.
-                </li>
-            </ol>
-            <p>
-                Para ejercerlos, escríbenos a
-                <a href="mailto:privacidad@finanzas.app">privacidad@finanzas.app</a> indicando tu
-                nombre, el correo con el que te registraste y el derecho que deseas ejercer.
-                Responderemos en un plazo máximo de 20 días hábiles.
-            </p>
-        </section>
-
-        <section id="menores" class="legal-section">
-            <h2><span class="legal-h2__num">10</span>Menores de edad</h2>
-            <p>
-                Finanzas no está dirigida a menores de 18 años. Si detectamos una cuenta creada por una
-                persona menor de edad sin la autorización correspondiente, procederemos a su
-                cancelación y a la eliminación de los datos asociados.
-            </p>
-        </section>
-
         <section id="cambios" class="legal-section">
             <h2><span class="legal-h2__num">11</span>Cambios a esta política</h2>
             <p>
@@ -341,8 +271,7 @@ const highlights = [
                 contáctanos:
             </p>
             <ul>
-                <li>Privacidad y datos personales: <a href="mailto:privacidad@finanzas.app">privacidad@finanzas.app</a></li>
-                <li>Soporte general: <a href="mailto:soporte@finanzas.app">soporte@finanzas.app</a></li>
+                <li>Soporte general: <a href="mailto:contacto@dtw.com.mx">contacto@dtw.com.mx</a></li>
             </ul>
             <p class="legal-note">
                 También puedes consultar los <a :href="route('legal.terms')">términos y condiciones</a>

@@ -9,7 +9,7 @@ export default defineConfig({
             refresh: true,
             // detectTls debe ir en las opciones del plugin, no en server:
             // usa los certificados de Herd/Valet para servir el dev server por HTTPS.
-            detectTls: 'finanzas.test',
+            detectTls: 'finances2.0.test',
         }),
         vue({
             template: {

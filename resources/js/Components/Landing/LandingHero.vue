@@ -80,9 +80,15 @@ function handlePointerLeave() {
 
                 <h1 class="lp-hero__title">
                     <span class="lp-sr-only">
-                        Controla tus ingresos, gastos, préstamos e inversiones en un solo lugar
+                        Controla tus ingresos, gastos, préstamos e inversiones en un solo lugar. 100% gratis.
                     </span>
-                    <span aria-hidden="true">Controla tus</span>
+                    <span class="lp-hero__title-row" aria-hidden="true">
+                        <span>Controla tus</span>
+                        <span class="lp-hero__free-tag">
+                            <CircleCheck />
+                            100% gratis
+                        </span>
+                    </span>
                     <span class="lp-rotator" aria-hidden="true">
                         <span
                             v-for="(word, index) in rotatingWords"

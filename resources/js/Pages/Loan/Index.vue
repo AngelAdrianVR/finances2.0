@@ -23,12 +23,17 @@ let searchTimer = null;
 const givenSummary = computed(() => props.summary?.given ?? {});
 const receivedSummary = computed(() => props.summary?.received ?? {});
 
+function loansLabel(count = 0) {
+    return `${count} ${count === 1 ? 'préstamo' : 'préstamos'}`;
+}
+
 const statCards = computed(() => [
     {
         key: 'given-total',
         label: 'Total otorgado',
         value: formatCurrency(givenSummary.value.total),
         hint: `${givenSummary.value.count ?? 0} préstamo(s) · ${givenSummary.value.active_count ?? 0} en curso`,
+        hintShort: loansLabel(givenSummary.value.count ?? 0),
         icon: Upload,
         tone: 'primary',
     },
@@ -37,6 +42,7 @@ const statCards = computed(() => [
         label: 'Por cobrar',
         value: formatCurrency(givenSummary.value.remaining),
         hint: `${givenSummary.value.progress ?? 0}% del capital recuperado`,
+        hintShort: `${givenSummary.value.progress ?? 0}% recuperado`,
         icon: TrendCharts,
         tone: 'success',
     },
@@ -45,6 +51,7 @@ const statCards = computed(() => [
         label: 'Total recibido',
         value: formatCurrency(receivedSummary.value.total),
         hint: `${receivedSummary.value.count ?? 0} préstamo(s) · ${receivedSummary.value.active_count ?? 0} en curso`,
+        hintShort: loansLabel(receivedSummary.value.count ?? 0),
         icon: Download,
         tone: 'info',
     },
@@ -53,6 +60,7 @@ const statCards = computed(() => [
         label: 'Por pagar',
         value: formatCurrency(receivedSummary.value.remaining),
         hint: `${receivedSummary.value.progress ?? 0}% del capital liquidado`,
+        hintShort: `${receivedSummary.value.progress ?? 0}% liquidado`,
         icon: Clock,
         tone: 'warning',
     },
@@ -157,7 +165,10 @@ if (currentTabFromURL) activeTab.value = currentTabFromURL;
                     </div>
                     <p class="stat-card__label">{{ card.label }}</p>
                     <p class="stat-card__value">{{ card.value }}</p>
-                    <p class="stat-card__hint">{{ card.hint }}</p>
+                    <p class="stat-card__hint">
+                        <span class="stat-card__hint-full">{{ card.hint }}</span>
+                        <span class="stat-card__hint-short">{{ card.hintShort }}</span>
+                    </p>
                 </article>
             </section>
 

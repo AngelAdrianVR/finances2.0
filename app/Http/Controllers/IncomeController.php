@@ -13,6 +13,7 @@ use App\Http\Requests\Incomes\UpdateIncomeRequest;
 use App\Models\Income;
 use App\Models\RecurringIncome;
 use App\Services\Incomes\IncomeSummaryService;
+use App\Services\LinkedUsersService;
 use App\Services\SearchService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -29,6 +30,7 @@ class IncomeController extends Controller
         private readonly MassUpdateIncomeAction $massUpdateIncomeAction,
         private readonly SearchService $searchService,
         private readonly IncomeSummaryService $incomeSummaryService,
+        private readonly LinkedUsersService $linkedUsersService,
     ) {}
 
     // ========================
@@ -57,6 +59,7 @@ class IncomeController extends Controller
         ];
 
         $incomes = $incomesQuery->latest('id')->paginate($perPage)->withQueryString();
+        $incomes->through(fn (Income $income) => $income->append('split_total_amount'));
 
         $recurring_incomes = RecurringIncome::forUser()
             ->when($filters['q'] !== '', function ($query) use ($filters) {
@@ -102,6 +105,10 @@ class IncomeController extends Controller
     public function edit(Income $income): InertiaResponse
     {
         $this->authorizeOwner($income);
+
+        // El formulario necesita el monto total del ingreso compartido (no solo la parte del creador)
+        // para que el reparto vuelva a calcularse sobre la misma base.
+        $income->append('split_total_amount');
 
         return inertia('Income/Edit', compact('income'));
     }
@@ -185,5 +192,12 @@ class IncomeController extends Controller
         );
 
         return response()->json(['items' => $items]);
+    }
+
+    public function getLinkedUsers(): JsonResponse
+    {
+        return response()->json([
+            'linked_users' => $this->linkedUsersService->listFor(auth()->user()),
+        ]);
     }
 }
