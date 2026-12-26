@@ -111,7 +111,6 @@ onMounted(() => {
 onUnmounted(() => window.removeEventListener('resize', updateTableHeight));
 
 const showPaymentColumn = computed(() => viewportWidth.value >= 1200);
-const showDateColumn = computed(() => viewportWidth.value >= 1024);
 
 function changePerPage(size) {
     const url = new URL(window.location.href);
@@ -272,7 +271,7 @@ async function deleteSelections() {
         >
             <el-table-column type="selection" width="46" />
 
-            <el-table-column label="Concepto" min-width="170" show-overflow-tooltip>
+            <el-table-column label="Concepto" min-width="170">
                 <template #default="{ row }">
                     <div class="concept-cell concept-cell--expense">
                         <span class="concept-cell__icon">
@@ -283,6 +282,12 @@ async function deleteSelections() {
                             <span v-if="row.description" class="concept-cell__hint">{{ row.description }}</span>
                         </div>
                     </div>
+                </template>
+            </el-table-column>
+
+            <el-table-column label="Fecha" width="115">
+                <template #default="{ row }">
+                    <span class="date-cell">{{ formatDate(row.created_at) }}</span>
                 </template>
             </el-table-column>
 
@@ -304,12 +309,6 @@ async function deleteSelections() {
             <el-table-column v-if="showPaymentColumn" label="Método de pago" width="150">
                 <template #default="{ row }">
                     <span class="muted-cell">{{ row.payment_method ?? '—' }}</span>
-                </template>
-            </el-table-column>
-
-            <el-table-column v-if="showDateColumn" label="Fecha" width="115">
-                <template #default="{ row }">
-                    <span class="date-cell">{{ formatDate(row.created_at) }}</span>
                 </template>
             </el-table-column>
 

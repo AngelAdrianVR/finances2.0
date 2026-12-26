@@ -525,6 +525,67 @@
     transform: translate(1px, -1px);
 }
 
+/* Annual recap chip (mobile drawer) */
+.sidebar-drawer__recap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding: 9px 11px;
+    border: 1px solid rgba(127, 211, 212, 0.35);
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(41, 106, 107, 0.5), rgba(217, 116, 63, 0.32));
+    text-decoration: none;
+    overflow: hidden;
+    transition: border-color 150ms ease, transform 150ms ease;
+}
+
+.sidebar-drawer__recap:hover {
+    border-color: rgba(232, 148, 107, 0.7);
+    transform: translateY(-1px);
+}
+
+.sidebar-drawer__recap-spark {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: 9px;
+    background: linear-gradient(145deg, #FFE3C7, #E8946B);
+    color: #7A3413;
+}
+
+.sidebar-drawer__recap-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.sidebar-drawer__recap-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #FFFFFF;
+}
+
+.sidebar-drawer__recap-tagline {
+    font-size: 10.5px;
+    color: #B7CBCB;
+}
+
+.sidebar-drawer__recap-arrow {
+    margin-left: auto;
+    color: #B7CBCB;
+    transition: transform 150ms ease, color 150ms ease;
+}
+
+.sidebar-drawer__recap:hover .sidebar-drawer__recap-arrow {
+    color: #FFD9BF;
+    transform: translate(1px, -1px);
+}
+
 /* Profile popover */
 .sidebar-profile-popover.el-popover.el-popper {
     padding: 0 !important;

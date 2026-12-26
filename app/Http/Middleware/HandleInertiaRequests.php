@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Recap\RecapWindow;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -42,6 +43,12 @@ class HandleInertiaRequests extends Middleware
                 }
 
                 return 0.0;
+            },
+            'recap' => function (RecapWindow $recapWindow) {
+                return [
+                    'available' => (bool) auth()->check() && $recapWindow->isOpen(),
+                    'year' => (int) now()->year,
+                ];
             },
         ]);
     }
