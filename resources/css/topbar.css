@@ -334,6 +334,110 @@
     color: #E8946B;
 }
 
+/* --- Annual recap chip (visible Dec 24-31) --- */
+.app-topbar__recap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 14px 0 7px;
+    border: 1px solid transparent;
+    border-radius: 9999px;
+    background:
+        linear-gradient(135deg, #173B3C 0%, #296A6B 48%, #C4663A 100%) padding-box,
+        linear-gradient(135deg, rgba(127, 211, 212, 0.95), rgba(232, 148, 107, 0.95)) border-box;
+    color: #FFFFFF;
+    text-decoration: none;
+    overflow: hidden;
+    box-shadow: 0 8px 18px -10px rgba(41, 106, 107, 0.9);
+    transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+}
+
+.app-topbar__recap:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.08);
+    box-shadow: 0 10px 22px -8px rgba(232, 148, 107, 0.75);
+}
+
+.app-topbar__recap:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(41, 106, 107, 0.35);
+}
+
+.app-topbar__recap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 32%, rgba(255, 255, 255, 0.38) 50%, transparent 68%);
+    transform: translateX(-120%);
+    animation: recap-chip-sheen 3.8s ease-in-out infinite;
+    pointer-events: none;
+}
+
+.app-topbar__recap-spark {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #FFE3C7, #E8946B);
+    color: #7A3413;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+    animation: recap-chip-pulse 2.6s ease-in-out infinite;
+}
+
+.app-topbar__recap-label {
+    position: relative;
+    z-index: 1;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+}
+
+.app-topbar__recap-label strong {
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    color: #FFD9BF;
+}
+
+@keyframes recap-chip-sheen {
+    0%, 58% { transform: translateX(-120%); }
+    86%, 100% { transform: translateX(120%); }
+}
+
+@keyframes recap-chip-pulse {
+    0%, 100% { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 0 0 rgba(232, 148, 107, 0.55); }
+    50% { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35), 0 0 0 5px rgba(232, 148, 107, 0); }
+}
+
+@media (max-width: 420px) {
+    .app-topbar__recap {
+        height: 34px;
+        padding: 0 10px 0 5px;
+        gap: 5px;
+    }
+
+    .app-topbar__recap-spark {
+        width: 22px;
+        height: 22px;
+    }
+
+    .app-topbar__recap-label {
+        font-size: 11px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-topbar__recap::after,
+    .app-topbar__recap-spark {
+        animation: none;
+    }
+}
+
 /* ============================================
    Notifications popover
    ============================================ */

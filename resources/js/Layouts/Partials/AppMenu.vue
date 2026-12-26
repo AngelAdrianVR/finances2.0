@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue';
-import { Link, router } from '@inertiajs/vue3';
-import { ArrowDown, TopRight } from '@element-plus/icons-vue';
+import { Link, router, usePage } from '@inertiajs/vue3';
+import { ArrowDown, StarFilled, TopRight } from '@element-plus/icons-vue';
 import MenuIcon from '@/Layouts/Partials/MenuIcon.vue';
 import SidebarNav from '@/Layouts/Partials/SidebarNav.vue';
 import UserProfileCard from '@/Layouts/Partials/UserProfileCard.vue';
@@ -10,6 +10,9 @@ const props = defineProps({
     mobileOpen: { type: Boolean, default: false },
 });
 const emit = defineEmits(['update:mobileOpen']);
+
+const page = usePage();
+const recap = computed(() => page.props.recap ?? { available: false, year: new Date().getFullYear() });
 
 function readCollapsedState() {
     try {
@@ -215,6 +218,21 @@ const drawerVisible = computed({
             </div>
 
             <div class="sidebar-drawer__footer">
+                <Link
+                    v-if="recap.available"
+                    :href="route('recap.index')"
+                    class="sidebar-drawer__recap"
+                >
+                    <span class="sidebar-drawer__recap-spark">
+                        <el-icon :size="15"><StarFilled /></el-icon>
+                    </span>
+                    <span class="sidebar-drawer__recap-copy">
+                        <span class="sidebar-drawer__recap-title">Recap {{ recap.year }}</span>
+                        <span class="sidebar-drawer__recap-tagline">Tu año en números</span>
+                    </span>
+                    <el-icon class="sidebar-drawer__recap-arrow" :size="12"><TopRight /></el-icon>
+                </Link>
+
                 <a
                     href="https://ezyventas.com"
                     target="_blank"

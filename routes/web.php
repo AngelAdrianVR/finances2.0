@@ -8,6 +8,7 @@ use App\Http\Controllers\InvestmentController;
 use App\Http\Controllers\LoanController;
 use App\Http\Controllers\OutcomeController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\RecapController;
 use App\Http\Controllers\RecurringIncomeController;
 use App\Http\Controllers\RecurringOutcomeController;
 use App\Http\Controllers\SettingController;
@@ -32,6 +33,8 @@ Route::middleware([
     Route::get('/notifications', function () {
         return inertia('Notifications');
     })->name('notifications');
+
+    Route::get('/recap', [RecapController::class, 'index'])->name('recap.index');
 });
 
 //Dashboard routes

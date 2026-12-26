@@ -9,6 +9,7 @@ import '../css/landing.css';
 import '../css/profile.css';
 import '../css/topbar.css';
 import '../css/calendar.css';
+import '../css/recap.css';
 
 import { createApp, h } from 'vue';
 import { createInertiaApp } from '@inertiajs/vue3';

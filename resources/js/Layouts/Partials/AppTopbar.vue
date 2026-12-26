@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
-import { Menu, Moon, Sunny, Calendar, TopRight } from '@element-plus/icons-vue';
+import { Menu, Moon, Sunny, Calendar, TopRight, StarFilled } from '@element-plus/icons-vue';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import ApplicationMark from '@/Components/ApplicationMark.vue';
@@ -14,6 +14,7 @@ const { isDark, toggleDark } = useDarkMode();
 const page = usePage();
 const user = computed(() => page.props.auth?.user || {});
 const firstName = computed(() => (user.value.name || '').split(' ')[0]);
+const recap = computed(() => page.props.recap ?? { available: false, year: new Date().getFullYear() });
 const todayLabel = computed(() => {
     const label = format(new Date(), "EEEE d 'de' MMMM", { locale: es });
 
@@ -77,6 +78,19 @@ function onNotificationsUpdate(value) {
                 </div>
 
                 <span class="app-topbar__divider" aria-hidden="true" />
+
+                <Link
+                    v-if="recap.available"
+                    :href="route('recap.index')"
+                    class="app-topbar__recap"
+                    :title="`Ver tu recap ${recap.year}`"
+                    :aria-label="`Ver tu recap ${recap.year}`"
+                >
+                    <span class="app-topbar__recap-spark">
+                        <el-icon :size="13"><StarFilled /></el-icon>
+                    </span>
+                    <span class="app-topbar__recap-label">Recap <strong>{{ recap.year }}</strong></span>
+                </Link>
 
                 <a
                     href="https://ezyventas.com"
